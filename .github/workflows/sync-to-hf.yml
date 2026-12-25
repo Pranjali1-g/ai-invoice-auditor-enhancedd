@@ -18,24 +18,22 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout (full history)
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
           lfs: true
 
-      - name: Validate Hugging Face secrets
+      - name: Check Hugging Face configuration
         env:
           HF_USERNAME: ${{ secrets.HF_USERNAME }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
-          if [ -z "$HF_USERNAME" ]; then
-            echo "Error: HF_USERNAME secret is missing"
-            exit 1
-          fi
+          echo "HF_USERNAME: ${HF_USERNAME:-MISSING}"
+          echo "HF_TOKEN: $([ -n "$HF_TOKEN" ] && echo SET || echo MISSING)"
 
-          if [ -z "$HF_TOKEN" ]; then
-            echo "Error: HF_TOKEN secret is missing"
+          if [ -z "$HF_USERNAME" ] || [ -z "$HF_TOKEN" ]; then
+            echo "Required GitHub secrets are missing."
             exit 1
           fi
 
@@ -43,6 +41,5 @@ jobs:
         env:
           HF_USERNAME: ${{ secrets.HF_USERNAME }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          HF_SPACE_NAME: ai-invoice-auditor
         run: |
-          git push "https://${HF_USERNAME}:${HF_TOKEN}@huggingface.co/spaces/${HF_USERNAME}/${HF_SPACE_NAME}" main --force
+          git push "https://${HF_USERNAME}:${HF_TOKEN}@huggingface.co/spaces/${HF_USERNAME}/ai-invoice-auditor" main --force
